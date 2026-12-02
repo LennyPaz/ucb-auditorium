@@ -12,7 +12,7 @@ The plain link (https://lennypaz.github.io/ucb-auditorium/) opens the two video 
 ## What it shows
 
 - **Two video walls:** two Newline DV One+ 135" all-in-one LED walls on the front wall
-- **One projector:** a single centered screen (168" x 94.5" viewing area, 174" x 100.5" overall) with a ceiling projector
+- **One projector:** a single motorized screen that drops from the ceiling at the front (168" x 94.5" viewing area, 174" x 100.5" overall), with a ceiling projector
 - Flown loudspeakers on each side, main on top with its subwoofer below
 - The presenter console, sized after the one in the room today
 - The seating as drawn on the FSU space plan: a short front row and wheelchair spaces, six curved rows, and a back row along the curved wall
