@@ -32,7 +32,7 @@ In both options the old whiteboards and side wall speakers are removed.
 - Room plan: FSU Facilities space drawing for UCB, first floor (room B1401, 1,334 sq ft). Dimensions are scaled from the drawing and are approximate.
 - Ceiling heights, riser heights, light fixture heights, and the row 3 level change are estimates from a site visit and photos.
 - Video wall size: Newline DV One+ 135" (DV-13524-PLUS) dimensional drawing.
-- Projection screen size: viewing area and overall dimensions as specified for this option. The screen and projector are mounted like the ones in the room today: the screen drops from the ceiling at the front, and the projector hangs on a ceiling pole between the light fixtures. Image brightness is not simulated.
+- Projection screen size: viewing area and overall dimensions as specified for this option. The screen and projector are mounted like the ones in the room today: the screen drops from the ceiling at the front, and the projector hangs on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling. Image brightness is not simulated.
 - The final console model and size are not known yet.
 
 This is a concept for discussion, not a construction drawing.
