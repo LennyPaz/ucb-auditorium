@@ -140,12 +140,10 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
         <p class="note">One projector and one motorized screen that drops from the ceiling, centered at the front. Viewing area 168" × 94.5" (14' × 7' 10.5", 193" diagonal, 16:9). Overall 174" × 100.5" with the black borders, plus a black drop up to the ceiling.</p>
         <div class="row"><span class="lbl">Bottom edge</span>
           <div class="rangewrap"><input type="range" id="pBottom" min="2" max="7.5" step="0.25" aria-label="Bottom edge height of the screen in feet"><output id="pBottomOut"></output></div></div>
-        <div class="row"><span class="lbl">Projector from screen</span>
-          <div class="rangewrap"><input type="range" id="pThrow" min="10" max="31" step="0.25" aria-label="Distance from the screen to the projector lens in feet"><output id="pThrowOut"></output></div></div>
         <div class="row"><span class="lbl">Projector below ceiling</span>
           <div class="rangewrap"><input type="range" id="pDrop" min="1" max="6" step="0.25" aria-label="How far the projector hangs below the ceiling, in feet"><output id="pDropOut"></output></div></div>
         <p class="note" id="throwNote"></p>
-        <button class="btn secondary" id="clearLights" type="button">Set screen height to clear the lights</button>
+        <button class="btn secondary" id="clearLights" type="button">Set the highest height that clears the lights</button>
         <div class="checks"><label><input type="checkbox" id="beam"> Show projector beam</label></div>
       </div>
     </section>
@@ -198,6 +196,8 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
         <div class="rangewrap"><input type="range" id="Hp" min="12" max="24" step="0.5" aria-label="Height of the upper ceiling above the gap, in feet"><output id="HpOut"></output></div></div>
       <div class="row"><span class="lbl">Ceiling drop starts</span>
         <div class="rangewrap"><input type="range" id="slot" min="1" max="12" step="0.25" aria-label="Distance from the front wall to the edge of the dropped ceiling, in feet"><output id="slotOut"></output></div></div>
+      <div class="row"><span class="lbl">Ceiling drop ends</span>
+        <div class="rangewrap"><input type="range" id="cloudEnd" min="12" max="27" step="0.25" aria-label="Distance from the front wall to the back edge of the dropped ceiling, at the center of the room, in feet"><output id="cloudEndOut"></output></div></div>
       <div class="row"><span class="lbl">Seating rows</span>
         <div class="rangewrap"><input type="range" id="rows" min="4" max="12" step="1" aria-label="Number of seating rows"><output id="rowsOut"></output></div></div>
     </section>
@@ -222,10 +222,10 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
 "use strict";
 THREE.ColorManagement.legacyMode = false; // treat hex colors as sRGB so materials are not washed out
 const coarse = window.matchMedia("(pointer: coarse)").matches;
-const DEFAULTS = {size:"dv135", gap:3, bottom:5, pBottom:3.5, pThrow:27.75, pDrop:4.25, beam:false, spread:13.25, hang:8.25, spkZ:1.5, slot:2, subs:"2", center:false,
+const DEFAULTS = {size:"dv135", gap:3, bottom:5, pBottom:4, pDrop:4, cloudEnd:20.5, beam:false, spread:13.25, hang:8.25, spkZ:1.5, slot:2, subs:"2", center:false,
   console:"front-right", conSide:7, conFront:3, conW:44, conD:30, W:42, D:33.5, H:13, Hp:16, rows:7,
   labels:false, lights:true, people:false, ao:false, panel:false};
-const KEY = "ucb-av-model-v15";
+const KEY = "ucb-av-model-v16";
 let state = Object.assign({}, DEFAULTS);
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e) {}
 state.size = "dv135"; state.labels = false; state.people = true; state.ao = false;
@@ -392,7 +392,7 @@ function buildMaterials(){
   M.exit = std({color:"#e23b3b", emissive:"#ff2020", emissiveIntensity:1.2});
   M.tile = std({color:"#ffffff", map:rep(T.tile, 0.25, 0.25), roughness:0.95, envMapIntensity:0.6});
   M.cloud = std({color:"#f6f6f3", emissive:"#ffffff", emissiveIntensity:0.32, roughness:0.93, envMapIntensity:0.6});   // smooth white drywall, lit by the pendants
-  M.perim = std({color:"#e9e9e4", map:rep(T.tile, 0.25, 0.25), roughness:0.95, envMapIntensity:0.5});
+  M.perim = std({color:"#eeeeea", emissive:"#ffffff", emissiveIntensity:0.16, map:rep(T.tile, 0.25, 0.25), roughness:0.95, envMapIntensity:0.5});
   M.fascia = std({color:"#f2f2ee", roughness:0.9, side:THREE.DoubleSide});
   M.reveal = std({color:"#0a0a0b", roughness:1, envMapIntensity:0});
   M.downlight = std({color:"#ffffff", emissive:"#fff4dd", emissiveIntensity:1.6});
@@ -508,21 +508,23 @@ function build(){
     room.add(mesh(g, M.carpet)); }
 
   // Ceiling, from the site photos: a tiled upper ceiling over the whole room, and below it a smooth white dropped
-  // slab over the seating. The slab is lowest at the front, slopes up toward the back, and stops a few feet short
-  // of the back wall with a curved edge that follows the back wall. A dark reveal runs around its edge.
-  const BAND = 3.5, GAP = 0.22, FASCIA = 1.0, CLOUD_BACK = 4.5, BACK_STEP = 1.0;
-  const rC = RBW - CLOUD_BACK, Zb = zcW + rC;            // back edge radius, and where it crosses the centerline
+  // slab over the front of the room. The slab is lowest at the front and slopes up toward the back. It ends about
+  // over the third full row with a curved back edge that runs parallel to the seating rows. Behind that edge the
+  // ceiling is the tiled upper one all the way to the back wall.
+  const BAND = 3.5, GAP = 0.22, FASCIA = 1.0, BACK_STEP = 1.25;
+  const Zb = Math.min(D - 6, Math.max(SL + 6, +state.cloudEnd));   // where the back edge crosses the centerline
+  const rC = RR, zcC = Zb - rC;                                    // back edge arc: same radius as the seating rows
   const cloudHalf = z => Math.max(2, halfW(Math.min(z, zEnd)) - BAND);
   const cloudY = z => H + (Math.max(H, Hm - BACK_STEP) - H) * Math.min(1, Math.max(0, (z - SL) / Math.max(1, Zb - SL)));
-  const inCloud = (x, z) => z >= SL + 0.3 && Math.abs(x) < cloudHalf(z) && x*x + (z - zcW)*(z - zcW) <= rC*rC;
+  const inCloud = (x, z) => z >= SL + 0.3 && Math.abs(x) < cloudHalf(z) && x*x + (z - zcC)*(z - zcC) <= rC*rC;
   const ceilingAt = (x, z) => inCloud(x, z) ? cloudY(z) : Hm;   // the surface something at (x, z) hangs from
   { const perim = new THREE.ShapeGeometry(flatShape([[-W/2,0],[W/2,0]].concat(backArc), 1)); perim.rotateX(Math.PI/2);
     room.add(mesh(perim, M.perim, 0, Hm, 0, {receive:false}));
     const cz0 = SL + GAP/2;
-    const xE = Math.min(cloudHalf(zEnd), rC - 0.5), zArc = zcW + Math.sqrt(rC*rC - xE*xE), aC = Math.asin(xE / rC);
+    const xE = Math.min(cloudHalf(zEnd), rC - 0.5), zArc = zcC + Math.sqrt(rC*rC - xE*xE), aC = Math.asin(xE / rC);
     const cpts = [];
     for (let z = cz0; z < zArc; z += 2) cpts.push([-cloudHalf(z), z]);
-    for (let k=0; k<=40; k++){ const ang = -aC + 2*aC*k/40; cpts.push([rC*Math.sin(ang), zcW + rC*Math.cos(ang)]); }
+    for (let k=0; k<=40; k++){ const ang = -aC + 2*aC*k/40; cpts.push([rC*Math.sin(ang), zcC + rC*Math.cos(ang)]); }
     const right = []; for (let z = cz0; z < zArc; z += 2) right.push([cloudHalf(z), z]);
     right.reverse().forEach(p => cpts.push(p));
     const cg = new THREE.ShapeGeometry(flatShape(cpts, 1)); cg.rotateX(Math.PI/2);
@@ -538,6 +540,7 @@ function build(){
       const cy = cloudY(mz), fh = Hm - cy;          // the step is tall at the front and short at the back edge
       if (fh < 0.08) continue;
       const f = mesh(new THREE.PlaneGeometry(len + 0.02, fh), M.fascia, mx, cy + fh/2, mz, {receive:false}); f.rotation.y = Math.atan2(nx, nz); ceilDetail.add(f);
+      if (Math.abs(Math.hypot(mx, mz - zcC) - rC) < 0.05) continue;   // the curved back edge is a plain white face, no reveal
       const gp = box(len + 0.05, 0.03, GAP, M.reveal, mx + nx*GAP/2, cy + 0.04, mz + nz*GAP/2, {receive:false}); gp.rotation.y = Math.atan2(-dz, dx); ceilDetail.add(gp);
     }
     const dl = (x, z) => { const c = mesh(new THREE.CircleGeometry(0.33, 20), M.downlight, x, Hm - 0.02, z, {receive:false}); c.rotation.x = Math.PI/2; room.add(c); };
@@ -655,12 +658,14 @@ function build(){
     const d2 = mesh(new THREE.CircleGeometry(1.25, 48), M.sealIn, 0, bandY, D-0.14); d2.rotation.y = Math.PI; room.add(d2);
   }
 
-  // pendant fixtures, from the site photos: parallel rows running front to back (parallel to the side
-  // walls), two long bronze two-lens pendants per row with a gap between them, hung level from the sloped drop
-  const FL = 9, rowsX = [-14.5, -8.7, -2.9, 2.9, 8.7, 14.5], spans = [[SL + 3, SL + 3 + FL], [SL + 6.5 + FL, SL + 6.5 + 2*FL]];
-  const fixtureY = ([z0, z1]) => cloudY((z0 + z1) / 2) - 1.6;      // center height of a pendant fixture
+  // Pendant fixtures, from the site photos: six rows running front to back, two bronze two-lens pendants per row.
+  // The front one hangs from the dropped slab. The back one hangs from the tiled upper ceiling on longer cables.
+  // The gap between the two sections is where the drop ends and the projector hangs.
+  const FL = 8, rowsX = [-14.5, -8.7, -2.9, 2.9, 8.7, 14.5];
+  const spansFor = x => { const b0 = Math.min(Zb + 3, wallZ(x) - 1 - FL); return [[Zb - 2 - FL, Zb - 2], [b0, b0 + FL]]; };
+  const fixtureY = ([z0, z1]) => z1 <= Zb ? cloudY((z0 + z1) / 2) - 1.6 : Hm - 2;      // center height of a pendant fixture
   if (state.lights){
-    rowsX.forEach(x => spans.forEach(([z0, z1]) => {
+    rowsX.forEach(x => spansFor(x).forEach(([z0, z1]) => {
       const zc = (z0 + z1) / 2, y = fixtureY([z0, z1]);
       room.add(box(0.75, 0.25, FL, M.fixture, x, y, zc, {receive:false}));
       [-1, 1].forEach(sg => room.add(box(0.45, 0.03, FL/2 - 0.35, M.lens, x, y - 0.13, zc + sg*(FL/4 + 0.05), {receive:false})));
@@ -703,11 +708,11 @@ function build(){
     ceilDetail.add(box(barLen + 0.9, 0.05, 0.6, M.fascia, 0, Hm - 0.025, ZS, {receive:false}));
     ceilDetail.add(box(barLen + 0.2, 0.06, 0.17, M.reveal, 0, Hm - 0.04, ZS, {receive:false}));
     // Ceiling projector on a long drop pole, on the room centerline, lens facing the screen. Defaults follow the
-    // projector in the room today: the pole comes down from the upper ceiling just behind the back edge of the
-    // dropped slab, and the projector hangs low enough to shoot under the slab and the lights.
+    // projector in the room today: the pole comes down from the tiled upper ceiling just behind the back edge of
+    // the dropped slab, in the gap between the two sections of lights, and hangs low enough to shoot under them.
     const BW = 1.8, BH = 0.62, BD = 1.6, LL = 0.32;
-    const throwFt = Math.min(+state.pThrow, D - 1.3 - LL - BD/2 - imgZ), lensZ = imgZ + throwFt;
-    const pz = lensZ + LL + BD/2, ceilP = ceilingAt(0, pz), py = ceilP - Math.max(0.6, +state.pDrop);
+    const pz = Zb + 0.9, lensZ = pz - BD/2 - LL, throwFt = lensZ - imgZ;
+    const ceilP = ceilingAt(0, pz), py = ceilP - Math.max(0.6, +state.pDrop);
     const pg = new THREE.Group();
     pg.add(box(BW, BH, BD, M.projBody, 0, 0, 0, {cast:true}));
     pg.add(box(BW - 0.3, 0.04, BD - 0.3, M.projLens, 0, -BH/2 - 0.02, 0, {receive:false}));
@@ -718,21 +723,26 @@ function build(){
     const poleLen = ceilP - (py + BH/2);
     room.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, poleLen, 12), M.projBody, 0, py + BH/2 + poleLen/2, pz, {cast:true}));
     room.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20), M.projBody, 0, ceilP - 0.03, pz, {receive:false}));
-    proj = {lensZ, lensY: py, pz, ceilP, behindDrop: !inCloud(0, pz), ratio: throwFt / PS.vw};
+    proj = {lensZ, lensY: py, pz, ceilP, behindDrop: !inCloud(0, pz), throwFt, ratio: throwFt / PS.vw};
     { // The top face of the beam runs from the lens to the top edge of the image. Compare it with the underside of
       // each span of pendant lights that sits between the lens and the screen (the two center rows are in the beam).
       const imgTop = bottom + wh/2 + PS.vh/2, MARGIN = 0.1;
       const beamY = (z, yTop) => py + (yTop - py) * (lensZ - z) / (lensZ - imgZ);
       let clear = Infinity, topMax = Infinity;
-      spans.forEach(sp => { const under = fixtureY(sp) - 0.145; sp.forEach(z => {
+      spansFor(2.9).forEach(sp => { const under = fixtureY(sp) - 0.145; sp.forEach(z => {
         if (z >= lensZ - 0.5) return;
         clear = Math.min(clear, under - beamY(z, imgTop));
         topMax = Math.min(topMax, py + (under - MARGIN - py) * (lensZ - imgZ) / (lensZ - z));
       }); });
       proj.clear = clear;                                             // feet; negative means the lights cut into the beam
-      proj.clearBottom = Math.floor((topMax + (PS.oh - PS.vh)/2 - PS.oh) * 4) / 4;   // highest bottom edge that clears
+      // also keep the top of the screen visible under the front edge of the drop from every row
+      let topSight = Hm - 0.1;
+      const floors = [[0, rowZ(0) - 3.3]]; for (let i=0; i<N; i++) floors.push([lvl(i), rowZ(i)]);
+      floors.forEach(([fy, fz]) => { const ey = fy + EYE, ez = fz + 0.2; topSight = Math.min(topSight, ey + (H - ey) * (ez - imgZ) / (ez - (SL + 0.3))); });
+      proj.topSight = topSight; proj.topLights = topMax + (PS.oh - PS.vh)/2;
+      proj.clearBottom = Math.floor((Math.min(proj.topLights, topSight) - PS.oh) * 4) / 4;   // highest bottom edge that clears both
       const inches = Math.max(1, Math.round(Math.abs(clear) * 12));
-      $("throwNote").textContent = `Throw ratio ${proj.ratio.toFixed(2)}:1. Mounted like the projector in the room today: on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling. `
+      $("throwNote").textContent = `Mounted like the projector in the room today: on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling, between the two sections of lights. That is ${fmtFt(Math.round(throwFt*4)/4)} from the screen, a throw ratio of ${proj.ratio.toFixed(2)}:1. `
         + (clear === Infinity ? "" : clear >= 0 ? `The beam passes about ${inches}" under the front light fixtures.` : `The front light fixtures hang about ${inches}" into the top of the beam. Lower the screen or the projector.`);
     }
     if (state.beam){
@@ -1135,8 +1145,8 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- form wiring ----------
-const fields = ["gap","bottom","pBottom","pThrow","pDrop","beam","spkZ","spread","hang","slot","subs","console","conSide","conFront","conW","conD","W","D","H","Hp","rows","lights"];
-const ftOuts = ["gap","bottom","pBottom","pThrow","pDrop","spkZ","spread","hang","slot","conSide","conFront","W","D","H","Hp"];
+const fields = ["gap","bottom","pBottom","pDrop","beam","spkZ","spread","hang","slot","subs","console","conSide","conFront","conW","conD","W","D","H","Hp","cloudEnd","rows","lights"];
+const ftOuts = ["gap","bottom","pBottom","pDrop","spkZ","spread","hang","slot","conSide","conFront","W","D","H","Hp","cloudEnd"];
 function outs(){ ftOuts.forEach(f => $(f+"Out").textContent = fmtFt(+state[f])); $("rowsOut").textContent = state.rows; ["conW","conD"].forEach(f => $(f+"Out").textContent = state[f] + '"'); }
 function syncForm(){ fields.forEach(f => { const el = $(f); if (el.type === "checkbox") el.checked = !!state[f]; else el.value = state[f]; }); outs(); }
 let buildTimer = null;
