@@ -1113,7 +1113,7 @@ document.addEventListener("keydown", e => {
 const fields = ["gap","bottom","pBottom","pThrow","pDrop","beam","spkZ","spread","hang","slot","subs","console","conSide","conFront","conW","conD","W","D","H","Hp","rows","lights"];
 const ftOuts = ["gap","bottom","pBottom","pThrow","pDrop","spkZ","spread","hang","slot","conSide","conFront","W","D","H","Hp"];
 function outs(){ ftOuts.forEach(f => $(f+"Out").textContent = fmtFt(+state[f])); $("rowsOut").textContent = state.rows; ["conW","conD"].forEach(f => $(f+"Out").textContent = state[f] + '"');
-  $("throwNote").textContent = `Throw ratio at this distance: ${(state.pThrow / PS.vw).toFixed(2)}:1. The projector hangs where the current one does. The new model and lens are not chosen yet.`; }
+  $("throwNote").textContent = `Throw ratio at this distance: ${(state.pThrow / PS.vw).toFixed(2)}:1. Mounted like the projector in the room today: on a ceiling pole between the light fixtures.`; }
 function syncForm(){ fields.forEach(f => { const el = $(f); if (el.type === "checkbox") el.checked = !!state[f]; else el.value = state[f]; }); outs(); }
 let buildTimer = null;
 fields.forEach(f => {
