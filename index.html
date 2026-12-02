@@ -49,6 +49,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .views button:focus-visible,.panel :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--muted);
   background:color-mix(in srgb,var(--panel) 80%,transparent);padding:5px 9px;border-radius:6px}
+.setups{position:absolute;left:12px;bottom:46px;z-index:2;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(6px)}
+.setups button{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 15px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.setups button[aria-pressed="true"]{background:var(--garnet);color:#fff}
+.setups button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 .seatTip{position:absolute;z-index:2;pointer-events:none;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:6px;
   background:rgba(24,26,30,.88);color:#fff;white-space:nowrap;transform:translate(12px,-130%)}
 .stage.hoverSeat canvas{cursor:pointer}
@@ -83,6 +88,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
   .app.collapsed .panel{padding-top:0;padding-bottom:0}
   .panel{border-left:0;border-top:1px solid var(--line);padding:14px 14px 24px}
   .hint{display:none}
+  .setups{bottom:12px}
 }
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}.app,.panelToggle svg{transition:none}}
 </style>
@@ -101,6 +107,10 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
     </div>
     <div class="seatTip" id="seatTip" hidden></div>
     <div class="hint" id="hint">Drag to orbit. Scroll or pinch to zoom. Right drag or two fingers to pan.</div>
+    <div class="setups" role="group" aria-label="Front wall display setup">
+      <button type="button" data-setup="walls" aria-pressed="true">2 video walls</button>
+      <button type="button" data-setup="projector" aria-pressed="false">1 projector</button>
+    </div>
     <button class="panelToggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panel">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="panelToggleText">Hide panel</span>
@@ -109,16 +119,32 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
 
   <aside class="panel" id="panel" aria-label="Model settings">
     <h1>UCB Welcome Center auditorium</h1>
-    <p class="sub">AV concept model. Projection screen, projector, whiteboard, and side wall speakers are removed. Room plan from the FSU space drawing; heights from the site visit.</p>
+    <p class="sub" id="sub">AV concept model. Room plan from the FSU space drawing; heights from the site visit.</p>
 
     <section>
-      <h2>Video walls</h2>
-      <p class="note">Two Newline DV One+ 135" all-in-one LED walls (DV-13524-PLUS). Each is 118.5" × 67.1" (9' 10" × 5' 7"), 1920×1080, 2.8" off the wall on its mount.</p>
-      <div class="row"><span class="lbl">Gap between</span>
-        <div class="rangewrap"><input type="range" id="gap" min="0.5" max="14" step="0.25" aria-label="Gap between the two walls in feet"><output id="gapOut"></output></div></div>
-      <div class="row"><span class="lbl">Bottom edge</span>
-        <div class="rangewrap"><input type="range" id="bottom" min="3" max="9.5" step="0.25" aria-label="Bottom edge height in feet"><output id="bottomOut"></output></div></div>
-      <button class="btn secondary" id="clearRow3" type="button">Raise bottom edge to clear row 3</button>
+      <h2>Front wall display</h2>
+      <div class="row"><label for="setup">Setup</label>
+        <select id="setup">
+          <option value="walls">Two video walls</option>
+          <option value="projector">One projector and screen</option>
+        </select></div>
+      <div id="wallsBlock">
+        <p class="note">Two Newline DV One+ 135" all-in-one LED walls (DV-13524-PLUS). Each is 118.5" × 67.1" (9' 10" × 5' 7"), 1920×1080, 2.8" off the wall on its mount.</p>
+        <div class="row"><span class="lbl">Gap between</span>
+          <div class="rangewrap"><input type="range" id="gap" min="0.5" max="14" step="0.25" aria-label="Gap between the two walls in feet"><output id="gapOut"></output></div></div>
+        <div class="row"><span class="lbl">Bottom edge</span>
+          <div class="rangewrap"><input type="range" id="bottom" min="3" max="9.5" step="0.25" aria-label="Bottom edge height of the video walls in feet"><output id="bottomOut"></output></div></div>
+        <button class="btn secondary" id="clearRow3" type="button">Raise bottom edge to clear row 3</button>
+      </div>
+      <div id="projBlock" hidden>
+        <p class="note">One projector and one fixed screen, centered on the front wall. Viewing area 168" × 94.5" (14' × 7' 10.5", 193" diagonal, 16:9). Overall 174" × 100.5" with the frame.</p>
+        <div class="row"><span class="lbl">Bottom edge</span>
+          <div class="rangewrap"><input type="range" id="pBottom" min="2" max="7.5" step="0.25" aria-label="Bottom edge height of the screen frame in feet"><output id="pBottomOut"></output></div></div>
+        <div class="row"><span class="lbl">Projector from screen</span>
+          <div class="rangewrap"><input type="range" id="pThrow" min="10" max="28" step="0.5" aria-label="Distance from the screen to the projector lens in feet"><output id="pThrowOut"></output></div></div>
+        <p class="note" id="throwNote"></p>
+        <div class="checks"><label><input type="checkbox" id="beam"> Show projector beam</label></div>
+      </div>
     </section>
 
     <section>
@@ -174,7 +200,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
     </section>
 
     <section>
-      <h2>Display</h2>
+      <h2>Lighting</h2>
       <div class="checks">
         <label><input type="checkbox" id="lights"> Light fixtures</label>
       </div>
@@ -193,13 +219,25 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
 "use strict";
 THREE.ColorManagement.legacyMode = false; // treat hex colors as sRGB so materials are not washed out
 const coarse = window.matchMedia("(pointer: coarse)").matches;
-const DEFAULTS = {size:"dv135", gap:3, bottom:5, spread:13.25, hang:8.25, spkZ:1.5, slot:2, subs:"2", center:false,
+const DEFAULTS = {size:"dv135", gap:3, bottom:5, pBottom:4.5, pThrow:20, beam:false, spread:13.25, hang:8.25, spkZ:1.5, slot:2, subs:"2", center:false,
   console:"front-right", conSide:7, conFront:3, conW:44, conD:30, W:42, D:33.5, H:13, Hp:16, rows:7,
   labels:false, lights:true, people:false, ao:false, panel:false};
 const KEY = "ucb-av-model-v13";
 let state = Object.assign({}, DEFAULTS);
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e) {}
 state.size = "dv135"; state.labels = false; state.people = true; state.ao = false;
+// Which front wall display to show. The link picks it: ...#projector or ...#video-walls (no # means video walls).
+const SETUP_HASH = {walls:"video-walls", projector:"projector"};
+function setupFromHash(){
+  let h = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
+  try { h = decodeURIComponent(h); } catch(e) {}
+  if (h.indexOf("proj") === 0 || h === "one-projector") return "projector";
+  if (h.indexOf("wall") >= 0) return "walls";
+  return null;
+}
+state.setup = setupFromHash() || "walls";
+// Projection screen as specified: viewing area 168 x 94.5 in, overall 174 x 100.5 in (3 in frame all round)
+const PS = {vw:168/12, vh:94.5/12, ow:174/12, oh:100.5/12};
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
 
 const SIZES = {
@@ -360,6 +398,14 @@ function buildMaterials(){
   M.bezel = std({color:"#0d0d0e", roughness:0.25, metalness:0.2, envMapIntensity:1.2});
   M.screen = new THREE.MeshStandardMaterial({color:"#000000", emissive:"#ffffff", emissiveMap:T.slide, emissiveIntensity:1.25, roughness:0.85, metalness:0, envMapIntensity:0.05}); // LED face is matte, no glare
   M.seam = new THREE.MeshBasicMaterial({color:"#050505"});
+  // projection: matte white screen lit by the projector (dimmer than LED, blacks lifted by room light), black velvet frame
+  M.projImage = new THREE.MeshStandardMaterial({color:"#2c2c2e", emissive:"#ffffff", emissiveMap:T.slide, emissiveIntensity:1.05, roughness:0.95, metalness:0, envMapIntensity:0.2});
+  M.velvet = std({color:"#0b0b0c", roughness:0.97, envMapIntensity:0.1});
+  M.projBody = std({color:"#e9e9e6", roughness:0.55, envMapIntensity:0.8});
+  M.projLens = std({color:"#141416", roughness:0.3, metalness:0.5});
+  M.projGlass = std({color:"#0a0a0c", emissive:"#dfeaff", emissiveIntensity:1.6, roughness:0.1});
+  M.beam = new THREE.MeshBasicMaterial({color:"#bcd6ff", transparent:true, opacity:0.09, depthWrite:false, side:THREE.DoubleSide});
+  M.beamEdge = new THREE.LineBasicMaterial({color:"#8fb7ff", transparent:true, opacity:0.55});
   M.speaker = std({color:"#1f2022", roughness:0.6, envMapIntensity:0.8});
   M.grille = std({color:"#ffffff", map:rep(T.grille, 3, 3), roughness:0.7});
   M.pipe = std({color:"#232325", roughness:0.35, metalness:0.7});
@@ -617,13 +663,47 @@ function build(){
   }
   // soft fill from the downlight band along each side
 
-  // video walls
+  // front wall display: two LED video walls, or one projector and one centered screen
+  const projector = state.setup === "projector";
   const sz = SIZES[state.size];
-  const ww = sz.c*sz.pw, wh = sz.r*sz.ph;
-  const bottom = +state.bottom, top = bottom + wh;
-  const cx = (+state.gap)/2 + ww/2;
+  const ww = projector ? PS.ow : sz.c*sz.pw, wh = projector ? PS.oh : sz.r*sz.ph;
+  const bottom = projector ? Math.min(+state.pBottom, Hm - wh - 0.05) : +state.bottom, top = bottom + wh;
+  const cx = projector ? 0 : (+state.gap)/2 + ww/2;
   const wz = sz.led ? sz.depth - 0.05 : 0.3;
-  const walls = [{x:-cx, z:wz}, {x:cx, z:wz}];
+  const walls = projector ? [] : [{x:-cx, z:wz}, {x:cx, z:wz}];
+  let proj = null;
+  if (projector){
+    // fixed screen: black frame at the overall size, image at the viewing size, about 2 in off the wall
+    const sg = new THREE.Group(), imgZ = 0.165;
+    sg.add(box(PS.ow, PS.oh, 0.13, M.velvet, 0, 0, 0, {cast:false}));
+    sg.add(mesh(new THREE.PlaneGeometry(PS.vw, PS.vh), M.projImage, 0, 0, 0.068, {receive:false}));
+    sg.position.set(0, bottom + wh/2, 0.1); room.add(sg);
+    // ceiling projector on a drop pole, on the room centerline, lens facing the screen
+    const lensZ = imgZ + (+state.pThrow), BW = 1.8, BH = 0.62, BD = 1.6, LL = 0.32;
+    const pz = lensZ + LL + BD/2, ceilP = cloudY(pz), py = ceilP - 2.6;
+    const pg = new THREE.Group();
+    pg.add(box(BW, BH, BD, M.projBody, 0, 0, 0, {cast:true}));
+    pg.add(box(BW - 0.3, 0.04, BD - 0.3, M.projLens, 0, -BH/2 - 0.02, 0, {receive:false}));
+    const barrel = mesh(new THREE.CylinderGeometry(0.2, 0.22, LL, 20), M.projLens, 0, 0, -BD/2 - LL/2, {cast:true}); barrel.rotation.x = Math.PI/2; pg.add(barrel);
+    const glass = mesh(new THREE.CircleGeometry(0.15, 20), M.projGlass, 0, 0, -BD/2 - LL - 0.005, {receive:false}); glass.rotation.y = Math.PI; pg.add(glass);
+    pg.add(box(0.7, 0.05, 0.7, M.projBody, 0, BH/2 + 0.025, 0, {receive:false}));
+    pg.position.set(0, py, pz); room.add(pg);
+    const poleLen = ceilP - (py + BH/2);
+    room.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, poleLen, 12), M.projBody, 0, py + BH/2 + poleLen/2, pz, {cast:true}));
+    room.add(mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20), M.projBody, 0, ceilP - 0.03, pz, {receive:false}));
+    proj = {lensZ, lensY: py, pz, ratio: (+state.pThrow) / PS.vw};
+    if (state.beam){
+      // the cone of light from the lens to the four corners of the image
+      const L = [0, py, lensZ], cyI = bottom + wh/2, z0 = 0.1 + 0.07;
+      const c = [[-PS.vw/2, cyI - PS.vh/2, z0], [PS.vw/2, cyI - PS.vh/2, z0], [PS.vw/2, cyI + PS.vh/2, z0], [-PS.vw/2, cyI + PS.vh/2, z0]];
+      const tri = [], seg = [];
+      for (let i=0; i<4; i++){ tri.push(...L, ...c[i], ...c[(i+1)%4]); seg.push(...L, ...c[i]); }
+      const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3));
+      const bm = new THREE.Mesh(bg, M.beam); bm.renderOrder = 5; room.add(bm);
+      const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+      room.add(new THREE.LineSegments(lg, M.beamEdge));
+    }
+  }
   walls.forEach((w, idx) => {
     const g = new THREE.Group();
     if (sz.led){
@@ -719,7 +799,7 @@ function build(){
     Object.keys(byRow).forEach(r => byRow[r].sort((a, b) => seatPos[a].x - seatPos[b].x).forEach((k, n) => {
       seatPos[k].name = (+r < 0 ? "Short front row" : +r === N-1 ? `Back row (row ${N})` : `Row ${+r + 1}`) + `, seat ${n + 1}`;
     })); }
-  G = {W, D, H, Hm, N, halfW, cloudHalf, spkZ, conD: +state.conD, pick, peopleMeshes, seatMats: mats, seats:seatPos.length, rowCounts, ww, wh, bottom, top, walls, cx, cp, doorX, flown, SL, spread, seatPos};
+  G = {W, D, H, Hm, N, halfW, cloudHalf, spkZ, conD: +state.conD, pick, peopleMeshes, seatMats: mats, seats:seatPos.length, rowCounts, ww, wh, bottom, top, walls, cx, proj, cp, doorX, flown, SL, spread, seatPos};
   checks(); writePrompt(); dirty = true;
   hideViewer(sitting);
 }
@@ -1012,9 +1092,10 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- form wiring ----------
-const fields = ["gap","bottom","spkZ","spread","hang","slot","subs","console","conSide","conFront","conW","conD","W","D","H","Hp","rows","lights"];
-const ftOuts = ["gap","bottom","spkZ","spread","hang","slot","conSide","conFront","W","D","H","Hp"];
-function outs(){ ftOuts.forEach(f => $(f+"Out").textContent = fmtFt(+state[f])); $("rowsOut").textContent = state.rows; ["conW","conD"].forEach(f => $(f+"Out").textContent = state[f] + '"'); }
+const fields = ["gap","bottom","pBottom","pThrow","beam","spkZ","spread","hang","slot","subs","console","conSide","conFront","conW","conD","W","D","H","Hp","rows","lights"];
+const ftOuts = ["gap","bottom","pBottom","pThrow","spkZ","spread","hang","slot","conSide","conFront","W","D","H","Hp"];
+function outs(){ ftOuts.forEach(f => $(f+"Out").textContent = fmtFt(+state[f])); $("rowsOut").textContent = state.rows; ["conW","conD"].forEach(f => $(f+"Out").textContent = state[f] + '"');
+  $("throwNote").textContent = `Throw ratio at this distance: ${(state.pThrow / PS.vw).toFixed(2)}:1. The projector model and lens are not chosen yet, so its position is a placeholder.`; }
 function syncForm(){ fields.forEach(f => { const el = $(f); if (el.type === "checkbox") el.checked = !!state[f]; else el.value = state[f]; }); outs(); }
 let buildTimer = null;
 fields.forEach(f => {
@@ -1029,6 +1110,27 @@ $("clearRow3").addEventListener("click", () => {
   state.bottom = Math.min(9.5, Math.ceil((blockedHeight(2) + 0.1) * 4) / 4);
   syncForm(); save(); build();
 });
+// ---------- switching between the two display setups ----------
+function applySetup(){
+  const p = state.setup === "projector";
+  document.querySelectorAll(".setups button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setup === state.setup)));
+  $("setup").value = state.setup;
+  $("wallsBlock").hidden = p; $("projBlock").hidden = !p;
+  $("sub").textContent = (p
+    ? "AV concept model: one projector and one large screen. The whiteboard and side wall speakers are removed."
+    : "AV concept model: two LED video walls. The projection screen, projector, whiteboard, and side wall speakers are removed.")
+    + " Room plan from the FSU space drawing; heights from the site visit.";
+}
+function setSetup(s, fromLink){
+  if (s !== "projector") s = "walls";
+  const changed = s !== state.setup;
+  state.setup = s; applySetup();
+  if (!fromLink){ try { history.replaceState(null, "", "#" + SETUP_HASH[s]); } catch(e) {} }
+  if (changed) build();
+}
+document.querySelectorAll(".setups button").forEach(b => b.addEventListener("click", () => setSetup(b.dataset.setup)));
+$("setup").addEventListener("change", e => setSetup(e.target.value));
+window.addEventListener("hashchange", () => setSetup(setupFromHash() || "walls", true));
 $("reset").addEventListener("click", () => { fields.forEach(k => state[k] = DEFAULTS[k]); syncForm(); save(); build(); });
 
 // ---------- render loop ----------
@@ -1059,7 +1161,7 @@ function loop(now){
 }
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setSceneBg);
 
-syncForm(); setSceneBg(); build(); resize();
+syncForm(); applySetup(); setSceneBg(); build(); resize();
 setFrom(new THREE.Vector3(-26, 30, G.D+26), new THREE.Vector3(0, 5, G.D*0.35));
 setHint(); setPanel(state.panel === true);
 requestAnimationFrame(loop);
