@@ -12,7 +12,7 @@ The plain link (https://lennypaz.github.io/ucb-auditorium/) opens the two video 
 ## What it shows
 
 - **Two video walls:** two Newline DV One+ 135" all-in-one LED walls on the front wall
-- **One projector:** a single motorized screen that drops from the ceiling at the front (168" x 94.5" viewing area, 174" x 100.5" overall), with a ceiling projector
+- **One projector:** a single fixed screen on the front wall (168" x 94.5" viewing area, 174" x 100.5" overall), with a ceiling projector
 - Flown loudspeakers on each side, main on top with its subwoofer below
 - The presenter console, sized after the one in the room today
 - The seating as drawn on the FSU space plan: a short front row and wheelchair spaces, six curved rows, and a back row along the curved wall
@@ -32,7 +32,7 @@ In both options the old whiteboards and side wall speakers are removed.
 - Room plan: FSU Facilities space drawing for UCB, first floor (room B1401, 1,334 sq ft). Dimensions are scaled from the drawing and are approximate.
 - Ceiling heights, riser heights, light fixture heights, and the row 3 level change are estimates from a site visit and photos.
 - Video wall size: Newline DV One+ 135" (DV-13524-PLUS) dimensional drawing.
-- Projection screen size: viewing area and overall dimensions as specified for this option. The screen and projector are mounted like the ones in the room today: the screen drops from the ceiling at the front, and the projector hangs on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling, between the two sections of lights. Image brightness is not simulated.
+- Projection screen size: viewing area and overall dimensions as specified for this option. The screen is a fixed frame on the front wall. The projector is mounted like the one in the room today: it hangs on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling, between the two sections of lights. Image brightness is not simulated.
 - The final console model and size are not known yet.
 
 This is a concept for discussion, not a construction drawing.
