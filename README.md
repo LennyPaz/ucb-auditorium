@@ -1,6 +1,6 @@
 # UCB Welcome Center Auditorium: AV Concept Model
 
-An interactive 3D concept of the planned AV refresh for the Welcome Center auditorium (University Center Building B, room B1401) at Florida State University.
+An interactive 3D concept of the planned AV refresh for the Welcome Center auditorium (University Center Building B) at Florida State University.
 
 It shows two options for the front wall. Each has its own link:
 
@@ -15,7 +15,7 @@ The plain link (https://lennypaz.github.io/ucb-auditorium/) opens the two video 
 - **One projector:** a single fixed screen on the front wall (168" x 94.5" viewing area, 174" x 100.5" overall), with a ceiling projector
 - Flown loudspeakers on each side, main on top with its subwoofer below
 - The presenter console, sized after the one in the room today
-- The seating as drawn on the FSU space plan: a short front row and wheelchair spaces, six curved rows, and a back row along the curved wall
+- The seating: a short front row and wheelchair spaces, six curved rows, and a back row along the curved wall
 
 In both options the old whiteboards and side wall speakers are removed.
 
@@ -29,7 +29,7 @@ In both options the old whiteboards and side wall speakers are removed.
 
 ## Sources and assumptions
 
-- Room plan: FSU Facilities space drawing for UCB, first floor (room B1401, 1,334 sq ft). Dimensions are scaled from the drawing and are approximate.
+- Room and seating: dimensions are approximate.
 - Ceiling heights, riser heights, light fixture heights, and the row 3 level change are estimates from a site visit and photos.
 - Video wall size: Newline DV One+ 135" (DV-13524-PLUS) dimensional drawing.
 - Projection screen size: viewing area and overall dimensions as specified for this option. The screen is a fixed frame on the front wall. The projector is mounted like the one in the room today: it hangs on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling, between the two sections of lights. Image brightness is not simulated.

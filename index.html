@@ -119,7 +119,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
 
   <aside class="panel" id="panel" aria-label="Model settings">
     <h1>UCB Welcome Center auditorium</h1>
-    <p class="sub" id="sub">AV concept model. Room plan from the FSU space drawing; heights from the site visit.</p>
+    <p class="sub" id="sub">AV concept model. Room dimensions and heights are approximate.</p>
 
     <section>
       <h2>Front wall display</h2>
@@ -252,7 +252,7 @@ const SIZES = {
   "3x3-46":{c:3,r:3,pw:40.3/12,ph:22.8/12,name:'3×3 wall of 46" panels'},
   "3x3-55":{c:3,r:3,pw:47.6/12,ph:26.9/12,name:'3×3 wall of 55" panels'}
 };
-// Seating geometry measured from the FSU space plan (UCB first floor, B1401, 1,334 sf; ~0.40 ft per plan point).
+// Seating geometry, approximate (~0.40 ft per unit).
 // Row indexes count the full rows from the front (0 = first full row). The short front row and the
 // wheelchair spaces sit on the floor in front of it.
 const S = 12.35, ROWD = 3.07, RISER = 1.0, AISLE = 4.2, PITCH = 2.05, RR = 41, RBW = 32;
@@ -366,8 +366,7 @@ function buildTextures(){
     g.fillStyle = "#ffffff"; g.font = "700 76px Archivo, Arial, sans-serif"; g.fillText("Welcome", 100, 170);
     g.fillStyle = "rgba(255,255,255,0.78)"; g.font = "500 34px Archivo, Arial, sans-serif"; g.fillText("Admissions information session", 102, 228);
     g.fillStyle = "rgba(255,255,255,0.14)"; [[100,320,250,160],[380,320,250,160],[660,320,250,160]].forEach(b => g.fillRect(...b));
-    g.fillStyle = "#cfb684"; g.font = "700 56px Archivo, Arial, sans-serif"; [["42k",120],["300+",400],["#1",680]].forEach(t => g.fillText(t[0], t[1], 400));
-    g.fillStyle = "rgba(255,255,255,0.7)"; g.font = "400 24px Archivo, Arial, sans-serif"; [["students",122],["programs",402],["in Florida",682]].forEach(t => g.fillText(t[0], t[1], 445)); });
+    g.fillStyle = "#cfb684"; g.font = "700 34px Archivo, Arial, sans-serif"; g.textAlign = "center"; [["Check-in",225],["Presentation",505],["Questions",785]].forEach(t => g.fillText(t[0], t[1], 412)); });
 }
 buildTextures();
 
@@ -550,7 +549,7 @@ function build(){
   }
 
   // row geometry: full rows sit on identical arcs (~41 ft radius) shifted back one row at a time,
-  // as drawn on the plan; the back row follows the curved back wall
+  // the back row follows the curved back wall
   const seatArc = i => i === N-1 ? {r: RBW - 1.3, zc: zcW} : {r: RR, zc: rowZ(i) - RR};
   const edgeArc = i => { const a = seatArc(i); return i === N-1 ? {r: a.r - 1.45, zc: a.zc} : {r: a.r, zc: a.zc - 1.45}; };
   const X = W/2 - 0.05, SEG = 64;
@@ -627,7 +626,7 @@ function build(){
     });
   }
 
-  // front wall, full room width, with exit doors in both front corners (per the plan)
+  // front wall, full room width, with exit doors in both front corners
   room.add(mesh(new THREE.BoxGeometry(W, Hm, 0.5), [M.maroon, M.maroon, M.maroon, M.maroon, rep2(M.maroon, W/8, Hm/8), M.maroon], 0, Hm/2, -0.25, {receive:false}));
   const doorX = W/2 - 3.7;
   [-1,1].forEach(s => {
@@ -1165,7 +1164,7 @@ function applySetup(){
   $("sub").textContent = (p
     ? "AV concept model: one projector and one large screen. The whiteboard and side wall speakers are removed."
     : "AV concept model: two LED video walls. The projection screen, projector, whiteboard, and side wall speakers are removed.")
-    + " Room plan from the FSU space drawing; heights from the site visit.";
+    + " Room dimensions and heights are approximate.";
 }
 function setSetup(s, fromLink){
   if (s !== "projector") s = "walls";
