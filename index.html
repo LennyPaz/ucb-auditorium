@@ -819,7 +819,7 @@ function build(){
     g.add(box(0.7, 0.03, 0.5, M.monitor, mx, ty + 0.015, -0.1));
     g.add(box(0.1, 0.55, 0.08, M.monitor, mx, ty + 0.3, -0.05));
     const mon = box(1.75, 1.08, 0.08, M.monitor, mx, ty + 0.85, -0.12, {cast:true}); mon.rotation.x = 0.2; g.add(mon);
-    const scr = box(1.62, 0.95, 0.01, M.monitorScreen, mx, ty + 0.85, -0.165); scr.rotation.x = 0.2;  // tilted back, top away from the presenter g.add(scr);
+    const scr = box(1.62, 0.95, 0.01, M.monitorScreen, mx, ty + 0.85, -0.165); scr.rotation.x = 0.2; g.add(scr);  // tilted back, top away from the presenter
     // keyboard and laptop in front of the presenter, document camera on the audience-side corner
     g.add(box(1.4, 0.04, 0.45, M.monitor, mx, ty + 0.02, -CD/2 + 0.35));
     g.add(box(1.2, 0.06, 0.85, M.laptop, CW*0.25, ty + 0.03, -CD/2 + 0.6));
