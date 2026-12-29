@@ -1,38 +1,35 @@
-# UCB Welcome Center Auditorium: AV Concept Model
+# An auditorium in 3D
 
-An interactive 3D concept of the planned AV refresh for the Welcome Center auditorium (University Center Building B) at Florida State University.
+A 3D model of an auditorium, for the people who plan its new screens. Sit in any seat and see how two video walls or one projector look from there.
 
-It shows two options for the front wall. Each has its own link:
+[![The view from a seat in row 3. Two video walls show the same slide, and the heads of the people in front cover part of them.](docs/row3.jpg)](https://lennypaz.github.io/ucb-auditorium/)
 
-- **Two video walls:** https://lennypaz.github.io/ucb-auditorium/#video-walls
-- **One projector and screen:** https://lennypaz.github.io/ucb-auditorium/#projector
+**[Try it in your browser](https://lennypaz.github.io/ucb-auditorium/)**
 
-The plain link (https://lennypaz.github.io/ucb-auditorium/) opens the two video walls. A switch in the bottom left corner of the page flips between the two.
+I built it in fall 2026 at Florida State University, where new screens were being planned for an auditorium. First it showed the two video walls. When the cost came up, I was asked for a version with a projector.
 
-## What it shows
+## What you can do
 
-- **Two video walls:** two Newline DV One+ 135" all-in-one LED walls on the front wall
-- **One projector:** a single fixed screen on the front wall (168" x 94.5" viewing area, 174" x 100.5" overall), with a ceiling projector
-- Flown loudspeakers on each side, main on top with its subwoofer below
-- The presenter console, sized after the one in the room today
-- The seating: a short front row and wheelchair spaces, six curved rows, and a back row along the curved wall
+- Sit down. Row 3 seat, Back row, Front row and Presenter put you at eye level, and a click on any seated person takes you to their seat.
+- Switch between 2 video walls and 1 projector while you’re seated, to compare size and view from the same seat. Brightness isn’t simulated.
+- See the whole room with Overview and Top down. Drag to turn it, and scroll or pinch to zoom.
+- Press Show panel to change the height of the screens, the place of the speakers and the console, and the size of the room.
 
-In both options the old whiteboards and side wall speakers are removed.
+Each setup has its own link: [two video walls](https://lennypaz.github.io/ucb-auditorium/#video-walls) and [one projector](https://lennypaz.github.io/ucb-auditorium/#projector).
 
-## Using it
+## How it’s built
 
-- **Overview** and **Top down** orbit around the room. Drag to turn, scroll or pinch to zoom.
-- **Row 3 seat**, **Back row**, **Front row**, and **Presenter** put you at eye level. Drag to look around.
-- Click any seated person to see the room from their seat.
-- Switch between **2 video walls** and **1 projector** while seated to compare the two from the same seat.
-- **Show panel** opens the settings: display heights, speaker and console positions, and room sizes.
+- One file, `index.html`, in plain JavaScript with Three.js r147. There’s no build step.
+- The room, the seats and the people are drawn from numbers in the code. No 3D files are loaded, so a slider in the panel changes the room right away.
+- Your settings are saved in your browser. Reset to defaults brings mine back.
+- The seats come from the room’s floor plan. The heights are estimates from a site visit.
 
-## Sources and assumptions
+## How to run it
 
-- Room and seating: dimensions are approximate.
-- Ceiling heights, riser heights, light fixture heights, and the row 3 level change are estimates from a site visit and photos.
-- Video wall size: Newline DV One+ 135" (DV-13524-PLUS) dimensional drawing.
-- Projection screen size: viewing area and overall dimensions as specified for this option. The screen is a fixed frame on the front wall. The projector is mounted like the one in the room today: it hangs on a long pole from the upper ceiling, just behind the back edge of the dropped ceiling, between the two sections of lights. Image brightness is not simulated.
-- The final console model and size are not known yet.
+```bash
+git clone https://github.com/LennyPaz/ucb-auditorium.git
+```
 
-This is a concept for discussion, not a construction drawing.
+Open `index.html` in a browser. There’s nothing to install. You need an internet connection, because Three.js and the font load from the web.
+
+What the model showed about screen height: [What can you see from row 3? on LennyPaz.com](https://LennyPaz.com/work/auditorium/)
