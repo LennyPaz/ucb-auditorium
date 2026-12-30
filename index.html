@@ -47,6 +47,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
   background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);cursor:pointer;backdrop-filter:blur(6px)}
 .views button[aria-pressed="true"]{background:var(--garnet);border-color:var(--garnet);color:#fff}
 .views button:focus-visible,.panel :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.no3d{height:100%;display:grid;place-items:center;padding:24px;text-align:center;font-size:17px}
+.no3d p{max-width:34em;margin:0}
+.no3d a{color:var(--garnet)}
 .hint{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--muted);
   background:color-mix(in srgb,var(--panel) 80%,transparent);padding:5px 9px;border-radius:6px}
 .setups{position:absolute;left:12px;bottom:46px;z-index:2;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;
@@ -220,6 +223,15 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:12.5px;line-height:1
 <script>
 (function(){
 "use strict";
+// Without 3D graphics there is nothing to show here. Say so, and lead to the page that has pictures of the room.
+function noModel(){
+  const box = document.createElement("div"); box.className = "no3d"; box.setAttribute("role", "status");
+  box.innerHTML = '<p>The 3D model can’t run in this browser, because it needs 3D graphics (WebGL). The <a href="https://LennyPaz.com/work/auditorium/">page about this project</a> shows the room in pictures.</p>';
+  document.getElementById("stage").replaceChildren(box);
+  document.querySelector(".app").classList.add("collapsed");
+  document.querySelector(".panel").hidden = true;
+}
+if (typeof THREE === "undefined") { noModel(); return; }
 THREE.ColorManagement.legacyMode = false; // treat hex colors as sRGB so materials are not washed out
 const coarse = window.matchMedia("(pointer: coarse)").matches;
 const DEFAULTS = {size:"dv135", gap:3, bottom:5, pBottom:4, pDrop:4, cloudEnd:20.5, beam:false, spread:13.25, hang:8.25, spkZ:1.5, slot:2, subs:"2", center:false,
@@ -268,7 +280,8 @@ const $ = id => document.getElementById(id);
 const canvas = $("c"), stage = $("stage");
 
 // ---------- renderer, color pipeline, image-based lighting ----------
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true}); } catch (e) { noModel(); return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
